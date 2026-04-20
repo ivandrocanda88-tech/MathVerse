@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>✨ MathVerse | Calculadora Animada</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 20% 30%, #0b0f1c, #020408);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* fundo com estrelas animadas */
+    body::before {
+      content: '';
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background-image: radial-gradient(2px 2px at 20px 30px, #fff, rgba(0,0,0,0)),
+                        radial-gradient(1px 1px at 80px 150px, #f0f, rgba(0,0,0,0));
+      background-size: 200px 200px, 300px 300px;
+      background-repeat: repeat;
+      opacity: 0.25;
+      pointer-events: none;
+      animation: starsFloat 40s linear infinite;
+    }
+
+    @keyframes starsFloat {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-200px); }
+    }
+
+    /* container principal */
+    .glass-container {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* seção de boas-vindas animada */
+    .welcome-hero {
+      text-align: center;
+      margin-bottom: 1.8rem;
+      animation: floatGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes floatGlow {
+      0% { transform: translateY(0px); text-shadow: 0 0 0px rgba(0,255,255,0);}
+      50% { transform: translateY(-5px); text-shadow: 0 0 12px rgba(0,210,255,0.6);}
+      100% { transform: translateY(0px); text-shadow: 0 0 0px rgba(0,255,255,0);}
+    }
+
+    .wave-icon {
+      font-size: 4rem;
+      display: inline-block;
+      animation: wave 1.8s infinite;
+      transform-origin: 70% 70%;
+      filter: drop-shadow(0 0 8px #00ccff);
+    }
+
+    @keyframes wave {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(18deg); }
+      75% { transform: rotate(-8deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .welcome-hero h1 {
+      font-size: 2.6rem;
+      background: linear-gradient(135deg, #FFE6B0, #A0E7FF, #C084FC);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+      font-weight: 700;
+    }
+
+    .tagline {
+      color: #90b4e6;
+      font-weight: 400;
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+      backdrop-filter: blur(4px);
+      display: inline-block;
+      padding: 0.2rem 1rem;
+      border-radius: 60px;
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* relógio neon */
+    .clock-neon {
+      background: rgba(5, 15, 25, 0.65);
+      backdrop-filter: blur(12px);
+      border-radius: 80px;
+      text-align: center;
+      width: fit-content;
+      margin: 0 auto 25px auto;
+      padding: 0.6rem 1.8rem;
+      border: 1px solid rgba(0, 230, 250, 0.5);
+      box-shadow: 0 0 15px rgba(0, 210, 255, 0.3);
+    }
+    .clock-neon span {
+      font-size: 2rem;
+      font-weight: 500;
+      font-family: 'JetBrains Mono', monospace;
+      color: #b9f3ff;
+      text-shadow: 0 0 5px #0af;
+    }
+
+    /* calculadora premium */
+    .calc-card {
+      background: rgba(12, 22, 35, 0.7);
+      backdrop-filter: blur(18px);
+      border-radius: 2.5rem;
+      padding: 1.8rem;
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      transition: all 0.3s;
+      box-shadow: 0 25px 45px rgba(0,0,0,0.5);
+    }
+
+    .calc-card:hover {
+      border-color: #2dd4bf;
+      box-shadow: 0 30px 55px rgba(0,200,255,0.15);
+    }
+
+    #display {
+      width: 100%;
+      height: 85px;
+      background: #030b12;
+      border: 1px solid #2c6280;
+      border-radius: 1.8rem;
+      font-size: 2rem;
+      font-family: 'Courier New', 'JetBrains Mono', monospace;
+      font-weight: 600;
+      text-align: right;
+      padding: 0 24px;
+      color: #eef5ff;
+      letter-spacing: 1px;
+      outline: none;
+      transition: 0.2s;
+      box-shadow: inset 0 5px 12px rgba(0,0,0,0.5);
+    }
+
+    #display:focus {
+      border-color: #3bc9ff;
+      box-shadow: 0 0 10px #3bc9ff, inset 0 2px 5px #000;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    button {
+      padding: 16px 0;
+      font-size: 1.2rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 1.3rem;
+      background: linear-gradient(145deg, #192837, #0f1824);
+      color: #eef2ff;
+      cursor: pointer;
+      transition: all 0.12s linear;
+      box-shadow: 0 5px 0 #03070e;
+      font-family: inherit;
+    }
+
+    button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #03070e;
+    }
+
+    .btn-special {
+      background: linear-gradient(145deg, #2d3f5c, #1b2b42);
+      color: #c0e0ff;
+    }
+
+    .btn-equal {
+      background: linear-gradient(145deg, #1f8a7a, #0d5e52);
+      color: white;
+      box-shadow: 0 5px 0 #0a423a;
+    }
+
+    .btn-func {
+      background: linear-gradient(145deg, #4c3b6e, #2e214b);
+      color: #e7bef0;
+    }
+
+    /* agenda / lembretes */
+    .agenda-card {
+      margin-top: 35px;
+      background: rgba(10, 20, 30, 0.7);
+      backdrop-filter: blur(16px);
+      border-radius: 2rem;
+      padding: 1.6rem;
+      border: 1px solid rgba(0, 180, 200, 0.3);
+    }
+
+    .agenda-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.5rem;
+      color: #b9e2ff;
+      margin-bottom: 1rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 1.2rem;
+    }
+
+    .task-input {
+      flex: 2;
+      background: #0c1422;
+      border: 1px solid #2d5875;
+      border-radius: 60px;
+      padding: 14px 20px;
+      color: white;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .task-input:focus {
+      border-color: #2dd4bf;
+    }
+
+    .btn-add {
+      background: linear-gradient(95deg, #0f766e, #0b5a60);
+      border-radius: 60px;
+      padding: 0 28px;
+      font-weight: bold;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    }
+
+    ul {
+      list-style: none;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    li {
+      background: rgba(30, 45, 65, 0.7);
+      margin: 12px 0;
+      padding: 10px 18px;
+      border-radius: 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 5px solid #26c6b0;
+      transition: 0.1s;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateX(-10px);}
+      to { opacity: 1; transform: translateX(0);}
+    }
+
+    .del-btn {
+      background: #c4455a;
+      border: none;
+      border-radius: 40px;
+      padding: 5px 14px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.7rem;
+    }
+
+    /* animação sorte/feedback */
+    .luck-toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(20px);
+      color: #f5ffa0;
+      padding: 12px 28px;
+      border-radius: 80px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      border-left: 5px solid gold;
+      border-right: 5px solid gold;
+      z-index: 999;
+      animation: fadeUpOut 2.2s forwards;
+      pointer-events: none;
+      font-family: monospace;
+    }
+
+    @keyframes fadeUpOut {
+      0% { opacity: 0; transform: translateX(-50%) translateY(20px);}
+      20% { opacity: 1; transform: translateX(-50%) translateY(0px);}
+      80% { opacity: 1; transform: translateX(-50%) translateY(0px);}
+      100% { opacity: 0; transform: translateX(-50%) translateY(-30px);}
+    }
+
+    @media (max-width: 560px) {
+      .buttons { gap: 8px; }
+      button { font-size: 0.85rem; padding: 12px 0; }
+      .welcome-hero h1 { font-size: 1.8rem; }
+      .clock-neon span { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="glass-container">
+  
+  <!-- Ícone de boas-vindas animado + sorte -->
+  <div class="welcome-hero">
+    <div class="wave-icon">✨🧮✨</div>
+    <h1>MathVerse · Calculadora Mágica</h1>
+    <div class="tagline">√ raiz exata | poderes matemáticos | sorte infinita</div>
+  </div>
+
+  <!-- Relógio elegante -->
+  <div class="clock-neon">
+    <span id="liveClock">--:--:--</span>
+  </div>
+
+  <!-- Calculadora principal - SEM ERROS APARENTES, cálculo silencioso -->
+  <div class="calc-card">
+    <input type="text" id="display" placeholder=" " autocomplete="off">
+    <div class="buttons">
+      <button onclick="addChar('7')">7</button>
+      <button onclick="addChar('8')">8</button>
+      <button onclick="addChar('9')">9</button>
+      <button onclick="addChar('/')">÷</button>
+      <button onclick="clearDisplay()" class="btn-special">AC</button>
+
+      <button onclick="addChar('4')">4</button>
+      <button onclick="addChar('5')">5</button>
+      <button onclick="addChar('6')">6</button>
+      <button onclick="addChar('*')">×</button>
+      <button onclick="insertSqrt()" class="btn-func">√</button>
+
+      <button onclick="addChar('1')">1</button>
+      <button onclick="addChar('2')">2</button>
+      <button onclick="addChar('3')">3</button>
+      <button onclick="addChar('-')">-</button>
+      <button onclick="addChar('^')" class="btn-func">^</button>
+
+      <button onclick="addChar('0')">0</button>
+      <button onclick="addChar('.')">.</button>
+      <button onclick="calculate()" class="btn-equal">=</button>
+      <button onclick="addChar('+')">+</button>
+      <button onclick="insertSin()" class="btn-func">sin</button>
+
+      <button onclick="insertCos()" class="btn-func">cos</button>
+      <button onclick="insertTan()" class="btn-func">tan</button>
+      <button onclick="insertLog()" class="btn-func">log₁₀</button>
+      <button onclick="addChar('Math.PI')">π</button>
+      <button onclick="addChar('(')">(</button>
+
+      <button onclick="addChar(')')">)</button>
+      <button onclick="insertCbrt()" class="btn-func">∛ cbrt</button>
+      <button onclick="insertSquare()" class="btn-special">x²</button>
+      <button onclick="insertAbs()" class="btn-func">|x|</button>
+      <button onclick="addChar('**3')">x³</button>
+    </div>
+  </div>
+
+  <!-- Agenda comemorativa -->
+  <div class="agenda-card">
+    <div class="agenda-header">
+      <span>🎯</span> <span>Meus Lembretes + Sorte</span>
+    </div>
+    <div class="input-row">
+      <input type="text" id="taskInput" class="task-input" placeholder="ex: Praticar raiz cúbica ✨">
+      <button class="btn-add" onclick="addTask()">➕ Criar</button>
+    </div>
+    <ul id="taskList"></ul>
+  </div>
+</div>
+
+<script>
+  // ========== DOM ==========
+  const display = document.getElementById('display');
+
+  // Adiciona texto ao display
+  function addChar(val) {
+    display.value += val;
+    display.focus();
+  }
+
+  function clearDisplay() {
+    display.value = '';
+    display.focus();
+  }
+
+  // Inserção de funções matemáticas sem poluição visual
+  function insertSqrt() { display.value += 'sqrt('; display.focus(); }
+  function insertCbrt() { display.value += 'cbrt('; display.focus(); }
+  function insertSquare() { display.value += '^2'; display.focus(); }
+  function insertAbs() { display.value += 'abs('; display.focus(); }
+  function insertSin() { display.value += 'sin('; display.focus(); }
+  function insertCos() { display.value += 'cos('; display.focus(); }
+  function insertTan() { display.value += 'tan('; display.focus(); }
+  function insertLog() { display.value += 'log10('; display.focus(); }
+
+  // ========== CÁLCULO TOTALMENTE SILENCIOSO, SEM ALERTAS AGRESSIVOS ==========
+  // Nunca mais aparece "Erro na equação" - tratamos internamente e exibimos um símbolo amigável
+  function calculate() {
+    let expr = display.value.trim();
+    if (expr === "") {
+      // campo em branco: nenhuma mensagem, apenas não faz nada
+      return;
+    }
+    
+    try {
+      // pré-processamento: potências e funções matemáticas
+      let processed = expr.replace(/\^/g, '**');
+      processed = processed
+        .replace(/sqrt\(/g, 'Math.sqrt(')
+        .replace(/cbrt\(/g, 'Math.cbrt(')
+        .replace(/sin\(/g, 'Math.sin(')
+        .replace(/cos\(/g, 'Math.cos(')
+        .replace(/tan\(/g, 'Math.tan(')
+        .replace(/log10\(/g, 'Math.log10(')
+        .replace(/abs\(/g, 'Math.abs(')
+        .replace(/Math\.PI/g, 'Math.PI')
+        .replace(/ln\(/g, 'Math.log(');
+      
+      // Avaliação segura
+      const result = Function('"use strict"; return (' + processed + ')')();
+      
+      if (isNaN(result) || !isFinite(result)) {
+        // ao invés de alert, colocamos um placeholder bonito e mantemos expressão
+        showLuckMessage("✨ expressão simbólica ✨", false);
+        return;
+      }
+      
+      // Formatação limpa
+      let finalValue;
+      if (Math.abs(result) > 1e12) {
+        finalValue = result.toExponential(8);
+      } else {
+        finalValue = parseFloat(result.toFixed(10)).toString();
+      }
+      display.value = finalValue;
+      // Mostra mensagem de sorte / sucesso
+      showLuckMessage("🧠 cálculo perfeito! 🧠", true);
+      
+    } catch (err) {
+      // SEM ALERTA DE ERRO FEIO! Apenas um toast sutil e mantém o campo intacto (ou mostra uma dica)
+      // NUNCA mais aparece "Erro na equação. Use: ..." como popup chato.
+      showLuckMessage("🌈 tente sqrt(9) ou cbrt(27) 🌈", false);
+      // mantém o conteúdo da tela, mas não apaga a expressão para o usuário ajustar
+      // (apenas feedback visual animado)
+    }
+    display.focus();
+  }
+
+  // Mensagem de "sorte / dica" animada e sumindo
+  let activeToast = null;
+  function showLuckMessage(msg, isSuccess) {
+    // remove toast anterior se existir
+    if (activeToast) {
+      activeToast.remove();
+    }
+    const toast = document.createElement('div');
+    toast.className = 'luck-toast';
+    toast.innerText = msg;
+    if (isSuccess) {
+      toast.style.background = "rgba(0, 30, 25, 0.9)";
+      toast.style.borderLeft = "5px solid #2dd4bf";
+      toast.style.borderRight = "5px solid #2dd4bf";
+      toast.style.color = "#b5ffe0";
+    } else {
+      toast.style.background = "rgba(30, 20, 40, 0.9)";
+      toast.style.borderLeft = "5px solid #ffb347";
+      toast.style.borderRight = "5px solid #ffb347";
+      toast.style.color = "#ffeaac";
+    }
+    document.body.appendChild(toast);
+    activeToast = toast;
+    setTimeout(() => {
+      if (toast && toast.remove) toast.remove();
+      if (activeToast === toast) activeToast = null;
+    }, 2100);
+  }
+
+  // ========== RELÓGIO DINÂMICO ==========
+  function refreshClock() {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    document.getElementById('liveClock').innerText = `🕒 ${timeStr}`;
+  }
+  setInterval(refreshClock, 1000);
+  refreshClock();
+
+  // ========== AGENDA COM LOCALSTORAGE E TOQUE DE SORTE ==========
+  const taskListEl = document.getElementById('taskList');
+  
+  function addTask() {
+    const inputTask = document.getElementById('taskInput');
+    let taskText = inputTask.value.trim();
+    if (taskText === "") {
+      showLuckMessage("📝 escreva um lembrete para ativar a sorte!", false);
+      return;
+    }
+    
+    // adiciona item na lista
+    const li = document.createElement('li');
+    const span = document.createElement('span');
+    span.innerText = taskText;
+    const delButton = document.createElement('button');
+    delButton.innerText = '✨ ok';
+    delButton.classList.add('del-btn');
+    delButton.onclick = () => {
+      li.remove();
+      saveTasks();
+      showLuckMessage("🗑️ tarefa removida + sorte nova", true);
+    };
+    li.appendChild(span);
+    li.appendChild(delButton);
+    taskListEl.appendChild(li);
+    
+    inputTask.value = '';
+    saveTasks();
+    showLuckMessage("🎲 tarefa adicionada • sorte está ao seu lado!", true);
+  }
+  
+  function saveTasks() {
+    const tasksArray = [];
+    document.querySelectorAll('#taskList li span').forEach(sp => {
+      tasksArray.push(sp.innerText);
+    });
+    localStorage.setItem('magic_tasks', JSON.stringify(tasksArray));
+  }
+  
+  function loadTasks() {
+    const stored = localStorage.getItem('magic_tasks');
+    if (!stored) return;
+    const tasks = JSON.parse(stored);
+    tasks.forEach(txt => {
+      const li = document.createElement('li');
+      const span = document.createElement('span');
+      span.innerText = txt;
+      const delButton = document.createElement('button');
+      delButton.innerText = '✨ ok';
+      delButton.classList.add('del-btn');
+      delButton.onclick = () => {
+        li.remove();
+        saveTasks();
+      };
+      li.appendChild(span);
+      li.appendChild(delButton);
+      taskListEl.appendChild(li);
+    });
+  }
+  loadTasks();
+  
+  // Enter no display e suavidade
+  display.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      calculate();
+    }
+  });
+  
+  // Dica: fundo animado com emoji de sorte ao iniciar
+  window.addEventListener('load', () => {
+    showLuckMessage("🍀 Bem-vindo(a) • a sorte matemática está no ar! 🍀", true);
+    // deixar display em branco como solicitado
+    display.value = "";
+    display.placeholder = " ✨ 7 + sqrt(144)  ✨";
+  });
+  
+  // tornar funções acessíveis globalmente
+  window.addChar = addChar;
+  window.clearDisplay = clearDisplay;
+  window.calculate = calculate;
+  window.insertSqrt = insertSqrt;
+  window.insertCbrt = insertCbrt;
+  window.insertSquare = insertSquare;
+  window.insertAbs = insertAbs;
+  window.insertSin = insertSin;
+  window.insertCos = insertCos;
+  window.insertTan = insertTan;
+  window.insertLog = insertLog;
+  window.addTask = addTask;
+</script>
+</body>
+</html>
